@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "Softlend API",
+    "_postman_id": "softlend-001",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "customer_id", "value": "1" },
+    { "key": "gap_id", "value": "1" },
+    { "key": "offer_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Create Customer — success",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"mobile\": \"9876543210\",\n  \"pan\": \"ABCDE1234F\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Customer — duplicate mobile (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"mobile\": \"9876543210\",\n  \"pan\": \"ABCDE1234F\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Customer — invalid PAN (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad User\",\n  \"mobile\": \"9000000001\",\n  \"pan\": \"INVALID123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Credit Score — success",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers/{{customer_id}}/credit-score",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"cibil_score\": 620 }"
+            }
+          }
+        },
+        {
+          "name": "Update Credit Score — customer not found (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers/9999/credit-score",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"cibil_score\": 700 }"
+            }
+          }
+        },
+        {
+          "name": "Get Credit Profile — success",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}/credit-profile"
+          }
+        },
+        {
+          "name": "Get Improvement Summary (bonus)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}/improvement-summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credit Gaps",
+      "item": [
+        {
+          "name": "Add Credit Gap — success",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers/{{customer_id}}/credit-gaps",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"factor\": \"Credit utilisation\",\n  \"current_value\": \"87%\",\n  \"ideal_value\": \"below 30%\",\n  \"impact\": \"high\",\n  \"estimated_score_gain\": 35,\n  \"action_description\": \"Pay down your HDFC credit card from ₹43,500 to below ₹15,000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Credit Gap — invalid impact (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers/{{customer_id}}/credit-gaps",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"factor\": \"Bad\",\n  \"current_value\": \"x\",\n  \"ideal_value\": \"y\",\n  \"impact\": \"extreme\",\n  \"estimated_score_gain\": 10,\n  \"action_description\": \"Do something\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Resolve Gap — success",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/credit-gaps/{{gap_id}}/resolve"
+          }
+        },
+        {
+          "name": "Resolve Gap — not found (404)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/credit-gaps/9999/resolve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Offers",
+      "item": [
+        {
+          "name": "Create Offer — success",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/customers/{{customer_id}}/offers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lender\": \"HDFC Bank\",\n  \"amount\": 500000,\n  \"interest_rate\": 10.5,\n  \"tenure_months\": 36,\n  \"min_score_required\": 700\n}"
+            }
+          }
+        },
+        {
+          "name": "List Offers — all",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}/offers"
+          }
+        },
+        {
+          "name": "List Offers — locked only",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}/offers?locked=true"
+          }
+        },
+        {
+          "name": "List Offers — unlocked only",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}/offers?locked=false"
+          }
+        },
+        {
+          "name": "Update Offer Status — pending to active",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/offers/{{offer_id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"active\" }"
+            }
+          }
+        },
+        {
+          "name": "Update Offer Status — invalid transition (422)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/offers/{{offer_id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"pending\" }"
+            }
+          }
+        },
+        {
+          "name": "Get EMI — success",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/offers/{{offer_id}}/emi"
+          }
+        },
+        {
+          "name": "Get EMI — offer not found (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/offers/9999/emi"
+          }
+        }
+      ]
+    }
+  ]
+}
